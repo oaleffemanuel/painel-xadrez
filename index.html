@@ -1166,15 +1166,20 @@ async function syEnvia(){if(!SC.tok)return;const corpo={files:{[SYF]:{content:JS
  const id=await syAcha();if(id)await syApi('PATCH','/gists/'+id,corpo);
  else{const g=await syApi('POST','/gists',Object.assign({public:false,description:'Painel de xadrez (sincronização entre aparelhos)'},corpo));SC.gid=g.id;syGrava()}}
 function syAplica(x){syAplicando=true;S=x;T=null;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(TK,JSON.stringify(S.tr||{}))}catch(e){}render();syAplicando=false}
+/* primeira vez num aparelho: junta o que está aqui com o que está na nuvem (marcações somam, nada se perde) */
+function syMescla(a,b){if(Array.isArray(a)&&Array.isArray(b)){const v=new Set(a.map(x=>JSON.stringify(x)));return a.concat(b.filter(x=>!v.has(JSON.stringify(x))))}
+ if(a&&b&&typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},a);for(const k in b)o[k]=(k in a)?syMescla(a[k],b[k]):b[k];return o}
+ return (b===undefined||b===null||b===''||b===false)?a:b}
 async function sincroniza(){if(!SC.tok||syOcupado)return;syOcupado=true;syMsg('Sincronizando...');
  try{const r=await syLe();const ok=r&&typeof r=='object'&&!Array.isArray(r);
-  if(ok&&(r._sync||0)>(S._sync||0))syAplica(r);
+  if(ok&&SC.primeira){const m=syMescla(r,S);m._sync=Date.now();syAplica(m);await syEnvia();delete SC.primeira;syGrava()}
+  else if(ok&&(r._sync||0)>(S._sync||0))syAplica(r);
   else if(!ok||(S._sync||0)>(r._sync||0)){if(!S._sync)S._sync=Date.now();await syEnvia()}
   syMsg('Sincronizado às '+syHora()+'.')}
  catch(e){syErro(e)}finally{syOcupado=false}}
 function syncMarca(){if(syAplicando||!SC.tok)return;S._sync=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  clearTimeout(syTimer);syTimer=setTimeout(async()=>{if(syOcupado){syncMarca();return}syOcupado=true;try{await syEnvia();syMsg('Sincronizado às '+syHora()+'.')}catch(e){syErro(e)}finally{syOcupado=false}},3000)}
-$('#syncliga').onclick=()=>{const t=$('#synctok').value.trim();if(!t)return;SC={tok:t};syGrava();$('#synctok').value='';syTela();sincroniza()};
+$('#syncliga').onclick=()=>{const t=$('#synctok').value.trim();if(!t)return;SC={tok:t,primeira:true};syGrava();$('#synctok').value='';syTela();sincroniza()};
 $('#syncagora').onclick=()=>sincroniza();
 $('#syncdesliga').onclick=()=>{SC={};syGrava();syTela()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')sincroniza()});
