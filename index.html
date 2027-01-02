@@ -335,6 +335,10 @@ html{scrollbar-width:thin;scrollbar-color:rgba(176,137,104,.35) transparent}
 .es.on{border-color:var(--car);box-shadow:0 0 0 1px var(--car),var(--sh)}
 #sync.synccel{margin:0 16px 40px;padding:14px 16px;border:1px solid var(--lin2);border-radius:14px;font-size:14px}#sync.synccel b{font-size:14px}#sync.synccel button{font-size:13px;padding:5px 10px;margin:4px 4px 0 0}#sync.synccel input{font-size:16px!important}#sync.synccel a{color:inherit}
 .bk{flex-wrap:wrap}.bk #bkinfo,.bk #sync{flex:0 0 100%}.bk #sync button{font-size:11px;padding:3px 8px;margin:3px 4px 0 0}.bk #sync a{color:inherit}
+aside{overflow:hidden}aside nav#nav{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);padding-bottom:18px}.bk{flex:none}
+#syncon{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#syncmsg{flex:0 0 100%;opacity:.85}.bk #sync button{flex:none;background:none;border:1px solid rgba(214,188,156,.3);color:#D9CCB9;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer}.bk #sync button:hover{background:rgba(214,188,156,.08)}
+@media(max-height:860px) and (min-width:761px){aside{padding-top:20px}.brand{padding-bottom:12px!important}nav#nav button{padding-top:6px!important;padding-bottom:6px!important}.ng{margin-top:12px!important}}
+#sync.synccel button{background:var(--cre,#fff);border:1px solid var(--lin2);border-radius:999px;padding:7px 14px;color:inherit;font:inherit;font-size:13px;cursor:pointer}#sync.synccel #syncon{gap:8px}
 </style>
 </head>
 <body>
@@ -1085,7 +1089,7 @@ function render(){
  $$('[data-k]').forEach(e=>{if(e.type=='date')return;const v=S[e.dataset.k];if(e.type=='checkbox')e.checked=!!v;else e.value=v||''});
  $$('#nav button').forEach(b=>b.dataset.go==aba?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 function ir(a){aba=PG[a]?a:'inicio';try{history.replaceState(null,'','#'+aba)}catch(e){}render();scrollTo(0,0)}
-const lado3=()=>document.body.classList.toggle('sbmin',!!S.side);lado3();
+const lado3=()=>document.body.classList.toggle('sbmin',!!S.side||(S.side!==false&&innerWidth>760&&innerWidth<=1100));lado3();
 $('#nav').innerHTML=TABS.map(g=>`<p class="ng">${g[0]}</p>`+g[1].map(t=>`<button data-go="${t[0]}" title="${t[2]}">${pc(t[1])}<span>${t[2]}</span></button>`).join('')).join('');
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||e.target.type=='date')return;const v=e.target.type=='checkbox'?e.target.checked:e.target.value;if(v)S[k]=v;else delete S[k];save()});
 document.addEventListener('change',e=>{const pf=e.target.dataset&&e.target.dataset.pf;if(pf){S.pf=S.pf||{};const v=e.target.value.trim();if(v)S.pf[pf]=v;else delete S.pf[pf];if(pf=='cc'){EU=v.toLowerCase();delete S.cc;PA.g=PA.g.filter(g=>g.s=='li');PA.m=[];PA.ate=0;try{localStorage.setItem(PK,JSON.stringify(PA))}catch(x){}}if(pf=='li'){LI=v.toLowerCase();delete S.li;PA.g=PA.g.filter(g=>g.s!='li');PA.lt=0;PA.ate=0;try{localStorage.setItem(PK,JSON.stringify(PA))}catch(x){}}save();render();return}
@@ -1120,7 +1124,7 @@ function cliqueTreino(b){const d=b.dataset;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.go){if(T&&(T.fim||d.go!='treino')){clearInterval(T.rel);T=null;ocup=false}if(d.ancora)ANC=d.ancora;if(d.af2){AV.f=d.af2;AV.id=null}if(d.mg){const g=MG.find(x=>x.id==d.mg);if(g){MGV.f=g.f;MGV.id=g.id;MGV.pos=g.a}}if(d.mgf2){MGV.f=d.mgf2;MGV.id=null}ir(d.go);return}
  if(cliqueTreino(b))return;
- if(b.id=='side'){S.side=!S.side;save();lado3();b.setAttribute('aria-expanded',!S.side);return}
+ if(b.id=='side'){S.side=!document.body.classList.contains('sbmin');save();lado3();b.setAttribute('aria-expanded',!S.side);return}
  if(b.id=='exp'){salvaBk(e.shiftKey);return}
  else if(b.id=='imp'){abreBk();return}});
 document.addEventListener('keydown',e=>{if(aba=='aberturas'&&!e.target.closest('input')&&(e.key=='ArrowLeft'||e.key=='ArrowRight')){const l=LN.find(x=>x.id==AV.id);if(!l)return;AV.pos=Math.max(0,Math.min(l.m.length,AV.pos+(e.key=='ArrowLeft'?-1:1)));render()}});
